@@ -1,9 +1,24 @@
 // src/services/auth.js
-import { auth, googleProvider } from './firebase';
-import { signInWithPopup, signOut, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { app } from "./firebase";
 
-export const watchUser = (cb) => onAuthStateChanged(auth, cb);
-export const loginGoogle = () => signInWithPopup(auth, googleProvider);
-export const loginEmail = (email, pwd) => signInWithEmailAndPassword(auth, email, pwd);
-export const signupEmail = (email, pwd) => createUserWithEmailAndPassword(auth, email, pwd);
-export const logout = () => signOut(auth);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
+
+export async function handleGoogleLogin() {
+  try {
+    const result = await signInWithPopup(auth, provider);
+    return result.user;
+  } catch (error) {
+    console.error("Google login failed:", error);
+    throw error;
+  }
+}
+
+export function watchUser(setUser) {
+  return auth.onAuthStateChanged(setUser);
+}
+
+export function logout() {
+  return auth.signOut();
+}
